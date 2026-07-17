@@ -1,0 +1,107 @@
+{% extends 'layout.html' %}
+{% block content %}
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="color: #38bdf8; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-shield-halved"></i> {{ t.get('nav_audit', '11. Governance & Audit Log') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">
+                Secure Role-Based Access Control Matrix, Officer Registry & Full Traceability Audit Trail
+            </p>
+        </div>
+        <a href="{{ url_for('chatbot_dashboard') }}" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t['back_btn'] }}
+        </a>
+    </div>
+
+    <!-- RBAC MATRIX -->
+    <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px; margin-bottom: 20px;">
+        <h4 style="color: #a855f7; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-table-cells"></i> Role-Based Access Control Matrix</h4>
+        <div style="overflow-x:auto;">
+        <table style="width:100%; border-collapse: collapse; text-align:left; font-size: 0.78rem; min-width: 720px;">
+            <thead>
+                <tr style="border-bottom: 1px solid #1e293b; color:#94a3b8;">
+                    <th style="padding:8px;">Role</th>
+                    {% for mod in ['chatbot','heatmap','analytics','graph','socio','financial','network','forecasting','offender_profiling','decision_support','audit'] %}
+                    <th style="padding:8px; text-align:center;">{{ mod.replace('_',' ')|title }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for role, access in role_access.items() %}
+                <tr style="border-bottom: 1px solid #1e293b;">
+                    <td style="padding:9px; font-weight:bold; color:#e2e8f0;">{{ role }}</td>
+                    {% for mod in ['chatbot','heatmap','analytics','graph','socio','financial','network','forecasting','offender_profiling','decision_support','audit'] %}
+                    <td style="padding:9px; text-align:center;">
+                        {% if mod in access %}
+                        <i class="fa-solid fa-check" style="color:#10b981;"></i>
+                        {% else %}
+                        <i class="fa-solid fa-xmark" style="color:#334155;"></i>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 340px 1fr; gap: 20px; align-items:start;">
+
+        <!-- OFFICER REGISTRY -->
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+            <h4 style="color: #f59e0b; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-users"></i> Registered Officer Nodes</h4>
+            <div style="display:flex; flex-direction:column; gap:10px; max-height: 480px; overflow-y:auto;">
+                {% for o in officers %}
+                <div style="background:#0b0f19; border:1px solid #1e293b; border-radius:6px; padding:10px 12px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:bold; color:#e2e8f0; font-size:0.85rem;">{{ o.full_name }}</span>
+                        <span style="font-family:monospace; font-size:0.7rem; color:#38bdf8;">{{ o.badge_number }}</span>
+                    </div>
+                    <div style="font-size:0.72rem; color:#94a3b8; margin-top:3px;">{{ o.rank }}</div>
+                    <span style="display:inline-block; margin-top:6px; font-size:0.65rem; font-weight:bold; padding:2px 8px; border-radius:10px; background: rgba(56,189,248,0.15); color:#38bdf8;">{{ o.role }}</span>
+                    <span style="display:inline-block; margin-top:6px; margin-left:4px; font-size:0.65rem; color:#64748b;">{{ o.clearance }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- AUDIT TRAIL -->
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+            <h4 style="color: #10b981; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-list-check"></i> System Audit Trail <span style="font-size:0.7rem; color:#64748b; font-weight:normal;">(most recent 200 events)</span></h4>
+            <div style="max-height: 480px; overflow-y:auto;">
+            <table style="width:100%; border-collapse: collapse; text-align:left; font-size: 0.78rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #1e293b; color:#94a3b8; position:sticky; top:0; background:#111827;">
+                        <th style="padding:8px;">Timestamp</th>
+                        <th style="padding:8px;">Officer</th>
+                        <th style="padding:8px;">Role</th>
+                        <th style="padding:8px;">Action</th>
+                        <th style="padding:8px;">Detail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr style="border-bottom: 1px solid #1e293b;">
+                        <td style="padding:8px; font-family:monospace; color:#64748b; white-space:nowrap;">{{ log.timestamp }}</td>
+                        <td style="padding:8px; color:#e2e8f0;">{{ log.user_name }} <span style="color:#38bdf8; font-family:monospace; font-size:0.68rem;">({{ log.badge_number }})</span></td>
+                        <td style="padding:8px;"><span style="font-size:0.65rem; font-weight:bold; padding:2px 7px; border-radius:8px; background: rgba(56,189,248,0.15); color:#38bdf8;">{{ log.role }}</span></td>
+                        <td style="padding:8px;">
+                            <span style="font-size:0.68rem; font-weight:bold; padding:2px 7px; border-radius:4px; background: {% if log.action == 'LOGIN' %}rgba(16,185,129,0.15); color:#10b981{% elif log.action == 'CHAT_QUERY' %}rgba(168,85,247,0.15); color:#c084fc{% else %}rgba(148,163,184,0.15); color:#94a3b8{% endif %};">{{ log.action }}</span>
+                        </td>
+                        <td style="padding:8px; color:#94a3b8;">{{ log.detail }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not logs %}
+                    <tr><td colspan="5" style="padding: 20px; text-align:center; color:#64748b;">No audit events logged yet this session.</td></tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

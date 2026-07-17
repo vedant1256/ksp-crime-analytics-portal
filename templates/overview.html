@@ -1,0 +1,168 @@
+{% extends 'layout.html' %}
+{% block content %}
+<style>
+    @keyframes kpiPulse { 0% { box-shadow: 0 0 0 0 rgba(56,189,248,0.35); } 70% { box-shadow: 0 0 0 10px rgba(56,189,248,0); } 100% { box-shadow: 0 0 0 0 rgba(56,189,248,0); } }
+    .ov-kpi { position: relative; background: linear-gradient(145deg, #111827, #0b0f19); border: 1px solid #1e293b; border-radius: 12px; padding: 18px 20px; overflow: hidden; transition: transform 0.2s ease, border-color 0.2s ease; }
+    .ov-kpi:hover { transform: translateY(-3px); border-color: #38bdf8; }
+    .ov-kpi::before { content: ''; position: absolute; top: -30px; right: -30px; width: 90px; height: 90px; border-radius: 50%; background: radial-gradient(circle, rgba(56,189,248,0.15), transparent 70%); }
+    .ov-kpi .kpi-icon { width: 38px; height: 38px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; margin-bottom: 10px; }
+    .ov-kpi .kpi-value { font-size: 1.9rem; font-weight: 900; font-family: monospace; color: #ffffff; }
+    .ov-kpi .kpi-label { font-size: 0.72rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px; }
+    .ov-card { background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 18px; transition: border-color 0.2s ease; }
+    .ov-card:hover { border-color: #334155; }
+    .ov-quicklink { display: flex; align-items: center; gap: 10px; background: #0b0f19; border: 1px solid #1e293b; border-radius: 8px; padding: 12px 14px; text-decoration: none; color: #e2e8f0; font-size: 0.82rem; font-weight: 600; transition: all 0.2s ease; }
+    .ov-quicklink:hover { border-color: #38bdf8; background: rgba(56,189,248,0.06); transform: translateX(3px); }
+    .ov-activity-dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; flex-shrink: 0; margin-top: 5px; animation: kpiPulse 2s infinite; }
+</style>
+
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="margin: 0; font-size: 1.7rem; background: linear-gradient(90deg, #38bdf8, #a855f7); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 900;">
+                <i class="fa-solid fa-satellite-dish" style="color:#38bdf8; -webkit-text-fill-color:#38bdf8;"></i> {{ t.get('nav_overview', '0. Command Overview') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">Statewide Intelligence Snapshot — All Modules at a Glance</p>
+        </div>
+        <span style="font-family: monospace; font-size: 0.72rem; color: #10b981; background: #0b0f19; border: 1px solid #1e293b; padding: 6px 12px; border-radius: 20px;">
+            <i class="fa-solid fa-circle" style="font-size:0.5rem;"></i> LIVE MAINFRAME SYNC
+        </span>
+    </div>
+
+    <!-- KPI ROW -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 24px;">
+        <div class="ov-kpi">
+            <div class="kpi-icon" style="background: rgba(56,189,248,0.15); color:#38bdf8;"><i class="fa-solid fa-folder-open"></i></div>
+            <div class="kpi-value">{{ kpis.total_firs }}</div>
+            <div class="kpi-label">Total FIRs Logged</div>
+        </div>
+        <div class="ov-kpi">
+            <div class="kpi-icon" style="background: rgba(249,115,22,0.15); color:#f97316;"><i class="fa-solid fa-magnifying-glass"></i></div>
+            <div class="kpi-value">{{ kpis.open_cases }}</div>
+            <div class="kpi-label">Under Investigation</div>
+        </div>
+        <div class="ov-kpi">
+            <div class="kpi-icon" style="background: rgba(239,68,68,0.15); color:#ef4444;"><i class="fa-solid fa-fingerprint"></i></div>
+            <div class="kpi-value">{{ kpis.high_risk_offenders }}</div>
+            <div class="kpi-label">High/Critical Risk Offenders</div>
+        </div>
+        <div class="ov-kpi">
+            <div class="kpi-icon" style="background: rgba(245,158,11,0.15); color:#f59e0b;"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="kpi-value">{{ kpis.active_alerts }}</div>
+            <div class="kpi-label">Active Early-Warning Alerts</div>
+        </div>
+        <div class="ov-kpi">
+            <div class="kpi-icon" style="background: rgba(168,85,247,0.15); color:#a855f7;"><i class="fa-solid fa-star"></i></div>
+            <div class="kpi-value">{{ kpis.priority_cases }}</div>
+            <div class="kpi-label">Officer-Flagged Priority Cases</div>
+        </div>
+        <div class="ov-kpi">
+            <div class="kpi-icon" style="background: rgba(16,185,129,0.15); color:#10b981;"><i class="fa-solid fa-map-location-dot"></i></div>
+            <div class="kpi-value">{{ kpis.districts_tracked }}</div>
+            <div class="kpi-label">Districts Under Watch</div>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start;">
+
+        <div style="display:flex; flex-direction: column; gap: 18px;">
+
+            <!-- QUICK LINKS -->
+            <div class="ov-card">
+                <h4 style="color: #38bdf8; margin: 0 0 12px 0; font-size: 0.88rem;"><i class="fa-solid fa-bolt"></i> Quick Access</h4>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 10px;">
+                    <a href="{{ url_for('chatbot_dashboard') }}" class="ov-quicklink"><i class="fa-solid fa-comments" style="color:#38bdf8;"></i> AI Chatbot Node</a>
+                    {% if 'network' in access %}<a href="{{ url_for('network_analysis') }}" class="ov-quicklink"><i class="fa-solid fa-diagram-project" style="color:#a855f7;"></i> Network Analysis</a>{% endif %}
+                    {% if 'offender_profiling' in access %}<a href="{{ url_for('offender_profiling') }}" class="ov-quicklink"><i class="fa-solid fa-fingerprint" style="color:#ef4444;"></i> Offender Profiling</a>{% endif %}
+                    {% if 'forecasting' in access %}<a href="{{ url_for('crime_forecasting') }}" class="ov-quicklink"><i class="fa-solid fa-triangle-exclamation" style="color:#f97316;"></i> Forecasting & Alerts</a>{% endif %}
+                    {% if 'decision_support' in access %}<a href="{{ url_for('decision_support') }}" class="ov-quicklink"><i class="fa-solid fa-clipboard-list" style="color:#10b981;"></i> Decision Support</a>{% endif %}
+                    {% if 'audit' in access %}<a href="{{ url_for('audit_log') }}" class="ov-quicklink"><i class="fa-solid fa-shield-halved" style="color:#38bdf8;"></i> Governance & Audit</a>{% endif %}
+                </div>
+            </div>
+
+            <!-- PRIORITY CASES -->
+            <div class="ov-card">
+                <h4 style="color: #a855f7; margin: 0 0 12px 0; font-size: 0.88rem;"><i class="fa-solid fa-star"></i> Officer-Flagged Priority Cases</h4>
+                {% if priority_cases %}
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    {% for fir in priority_cases %}
+                    <a href="{{ url_for('decision_support') }}?fir={{ fir.fir_no }}" style="text-decoration:none; display:flex; justify-content:space-between; align-items:center; background:#0b0f19; border:1px solid rgba(168,85,247,0.3); border-radius:6px; padding:10px 12px;">
+                        <span style="font-size:0.8rem; color:#e2e8f0;"><span style="font-family:monospace;color:#c084fc;">{{ fir.fir_no }}</span> — {{ fir.crime_type }}</span>
+                        <span style="font-size:0.7rem; color:#94a3b8;">{{ fir.district_name }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p style="font-size:0.8rem; color:#64748b; margin:0;">No cases flagged yet. Star a case from Decision Support to pin it here.</p>
+                {% endif %}
+            </div>
+
+            <!-- TOP RISK OFFENDERS -->
+            <div class="ov-card">
+                <h4 style="color: #ef4444; margin: 0 0 12px 0; font-size: 0.88rem;"><i class="fa-solid fa-fingerprint"></i> Top Risk Offenders</h4>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                    {% for o in top_offenders %}
+                    <div style="display:flex; justify-content:space-between; align-items:center; background:#0b0f19; border:1px solid #1e293b; border-radius:6px; padding:9px 12px;">
+                        <span style="font-size:0.82rem; color:#e2e8f0; font-weight:600;">{{ o.name }}</span>
+                        <span style="font-family:monospace; font-weight:bold; font-size:0.8rem; color: {% if o.risk_level in ['Critical','High'] %}#ef4444{% else %}#f59e0b{% endif %};">{{ o.risk_score }}/100</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction: column; gap: 18px;">
+
+            <!-- ALERT TICKER -->
+            <div class="ov-card" style="border-color: rgba(249,115,22,0.3);">
+                <h4 style="color: #f97316; margin: 0 0 12px 0; font-size: 0.88rem;"><i class="fa-solid fa-bell"></i> Early Warning Highlights</h4>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    {% for alert in alerts %}
+                    <div style="border-left: 3px solid {% if alert.level == 'CRITICAL' %}#ef4444{% elif alert.level == 'HIGH' %}#f97316{% else %}#f59e0b{% endif %}; padding: 4px 0 4px 12px;">
+                        <div style="font-size:0.65rem; font-weight:900; color: {% if alert.level == 'CRITICAL' %}#ef4444{% elif alert.level == 'HIGH' %}#f97316{% else %}#f59e0b{% endif %};">{{ alert.level }}</div>
+                        <div style="font-size:0.8rem; color:#e2e8f0; font-weight:600;">{{ alert.title }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if 'forecasting' in access %}
+                <a href="{{ url_for('crime_forecasting') }}" style="display:block; text-align:center; margin-top:12px; font-size:0.75rem; color:#38bdf8; text-decoration:none; font-weight:bold;">View Full Forecast Board →</a>
+                {% endif %}
+            </div>
+
+            <!-- PREDICTED HOTSPOTS MINI -->
+            <div class="ov-card">
+                <h4 style="color: #10b981; margin: 0 0 12px 0; font-size: 0.88rem;"><i class="fa-solid fa-location-crosshairs"></i> Predicted Hotspots</h4>
+                {% for h in hotspots %}
+                <div style="margin-bottom: 10px;">
+                    <div style="display:flex; justify-content:space-between; font-size:0.78rem;">
+                        <span style="color:#e2e8f0; font-weight:600;">{{ h.district }}</span>
+                        <span style="color:#94a3b8;">{{ h.confidence }}%</span>
+                    </div>
+                    <div style="background:#1e293b; border-radius:4px; height:5px; margin-top:4px; overflow:hidden;">
+                        <div style="height:100%; width:{{ h.confidence }}%; background: linear-gradient(90deg,#10b981,#38bdf8);"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- RECENT ACTIVITY -->
+            <div class="ov-card">
+                <h4 style="color: #38bdf8; margin: 0 0 12px 0; font-size: 0.88rem;"><i class="fa-solid fa-timeline"></i> Recent System Activity</h4>
+                <div style="display:flex; flex-direction:column; gap:10px; max-height: 220px; overflow-y:auto;">
+                    {% for log in recent_logs %}
+                    <div style="display:flex; gap:8px;">
+                        <span class="ov-activity-dot"></span>
+                        <div>
+                            <div style="font-size:0.76rem; color:#e2e8f0;">{{ log.user_name }} <span style="color:#64748b;">— {{ log.action }}</span></div>
+                            <div style="font-size:0.68rem; color:#475569; font-family:monospace;">{{ log.timestamp }}</div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <p style="font-size:0.78rem; color:#64748b; margin:0;">No activity logged yet this session.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

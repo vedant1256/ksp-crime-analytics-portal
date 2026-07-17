@@ -1,0 +1,14 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases & local instances
+instance/
+*.db
+
+# Environments
+.venv/
+env/
+venv/
+ENV/

@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block content %}
+<main class="dash-view" style="padding: 20px; background: #0b0f19; color: #e2e8f0; min-height: 85vh; font-family: 'Segoe UI', Roboto, sans-serif;">
+    
+    <div class="view-header" style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="color: #38bdf8; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-chart-line"></i> {{ t.nav_analytics }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">Statistical Compilation Hub // IPC Crime Schema Accumulations</p>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 25px;">
+        {% for item in analytics_raw %}
+        <div style="background: #111827; border: 1px solid #1e293b; border-left: 4px solid #38bdf8; padding: 18px; border-radius: 6px;">
+            <div style="font-size: 0.72rem; color: #94a3b8; font-weight: bold; letter-spacing: 0.8px; text-transform: uppercase;">ZONE ID MATRIX</div>
+            <div style="font-size: 1.2rem; color: #ffffff; font-weight: bold; margin: 6px 0;">{{ item.district }}</div>
+            <div style="font-size: 0.9rem; color: #ef4444; font-weight: bold;">
+                {{ item.cases }} <span style="color: #94a3b8; font-weight: normal; font-size: 0.8rem;">Active Vectors</span>
+            </div>
+            <div style="margin-top: 10px; font-size: 0.75rem; color: #64748b; font-family: monospace;">
+                REF: [{{ item.lat }}, {{ item.lng }}]
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="/dashboard/chatbot" style="background: #0284c7; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 0.85rem; letter-spacing: 0.8px; display: inline-flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t.back_btn }}
+        </a>
+    </div>
+
+</main>
+{% endblock %}

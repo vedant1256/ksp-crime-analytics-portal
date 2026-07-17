@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSP Crime Intel AI Portal</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- Upper Control Navigation Bar -->
+    <header class="top-bar">
+        <div class="brand">
+            <i class="fa-solid fa-building-shield law-icon"></i>
+            <div>
+                <h1>KARNATAKA STATE POLICE</h1>
+                <p class="subtitle">CRIME ANALYTICS & INTELLIGENCE PORTAL</p>
+            </div>
+        </div>
+        <div class="system-node">
+            <span class="pulse-dot"></span> SECURE AI ENGINE SEC-01 // MULTI-DASHBOARD MATRIX
+        </div>
+    </header>
+
+    <!-- Master Workspace Container -->
+    <div class="workspace-container">
+        
+        <!-- Pure CSS Hidden Dashboard Route Switchers (All Buttons Work Via These) -->
+        <input type="radio" id="route-map" name="dashboard-route" checked class="route-trigger">
+        <input type="radio" id="route-cards" name="dashboard-route" class="route-trigger">
+        <input type="radio" id="route-chat" name="dashboard-route" class="route-trigger">
+
+        <!-- GLOBAL LEFT-HAND SIDE NAVIGATION DOCK -->
+        <nav class="global-nav-dock">
+            <div class="dock-header">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>PANELS</span>
+            </div>
+            
+            <label for="route-map" class="nav-btn-label" title="Spatial Heatmap Dashboard">
+                <i class="fa-solid fa-earth-asia"></i>
+                <span>Heatmap Engine</span>
+            </label>
+
+            <label for="route-cards" class="nav-btn-label" title="Automated Investigator Cards">
+                <i class="fa-solid fa-folder-tree"></i>
+                <span>Automated Cards</span>
+            </label>
+
+            <label for="route-chat" class="nav-btn-label" title="AI Communications Terminal">
+                <i class="fa-solid fa-brain"></i>
+                <span>AI Chat Terminal</span>
+            </label>
+            
+            <div class="dock-footer-decal">
+                <span class="v-text">v2.6</span>
+            </div>
+        </nav>
+
+        <!-- DASHBOARD VIEWPORT MATRIX -->
+        <div class="dashboard-viewport">
+
+            <!-- 1. SPATIAL HEATMAP DASHBOARD FRAME -->
+            <main class="dash-view view-heatmap">
+                <div class="view-header">
+                    <h2><i class="fa-solid fa-map-location-dot"></i> STATE GEO-INTELLIGENCE & SPATIAL HEATMAP</h2>
+                    <p>Tactical analytics and real-time prediction overlays</p>
+                </div>
+
+                <div class="map-controls-bar">
+                    <input type="checkbox" id="toggle-prediction" class="layer-checkbox">
+                    <label for="toggle-prediction" class="layer-btn prediction-btn">
+                        <i class="fa-solid fa-circle-nodes"></i> Toggle 30-Day Predictive Hotspots
+                    </label>
+
+                    <input type="checkbox" id="toggle-socio" class="layer-checkbox">
+                    <label for="toggle-socio" class="layer-btn socio-btn">
+                        <i class="fa-solid fa-chart-network"></i> Toggle Socio-Economic Stress
+                    </label>
+                </div>
+
+                <div class="map-layout-workspace">
+                    <div class="map-canvas-container">
+                        <div class="hud-grid-lines"></div>
+
+                        <svg viewBox="0 0 800 450" class="state-svg">
+                            <g class="map-regions">
+                                <!-- North Zone -->
+                                <path d="M50,40 L350,30 L450,150 L280,220 L100,180 Z" class="district-zone zone-north" />
+                                <text x="200" y="100" class="map-text-label">NORTH ZONE // REGION-A</text>
+
+                                <!-- Coastal / West Zone -->
+                                <path d="M100,180 L280,220 L220,380 L60,400 Z" class="district-zone zone-west" />
+                                <text x="120" y="290" class="map-text-label">COASTAL DIVISION</text>
+
+                                <!-- Central Command Zone -->
+                                <path d="M350,30 L650,40 L700,200 L480,280 L280,220 Z" class="district-zone zone-central region-active" />
+                                <text x="460" y="130" class="map-text-label HQ-label">HQ COMMAND MATRIX</text>
+
+                                <!-- South Metropol Zone -->
+                                <path d="M280,220 L480,280 L700,200 L750,420 L500,430 L220,380 Z" class="district-zone zone-south" />
+                                <text x="480" y="350" class="map-text-label">METRO SOUTH HQ</text>
+                            </g>
+                            
+                            <g class="geo-nodes">
+                                <!-- Active Hotspots -->
+                                <circle cx="520" cy="240" r="6" class="hotspot-core" />
+                                <circle cx="520" cy="240" r="22" class="hotspot-pulse" />
+                                <circle cx="520" cy="240" r="40" class="hotspot-pulse pulse-delayed" />
+                                <line x1="520" y1="210" x2="520" y2="270" class="hud-crosshair" />
+                                <line x1="490" y1="240" x2="550" y2="240" class="hud-crosshair" />
+
+                                <circle cx="240" cy="120" r="5" class="hotspot-core" />
+                                <circle cx="240" cy="120" r="16" class="hotspot-pulse" />
+                            </g>
+                        </svg>
+
+                        <!-- Dynamic Script-free Overlays controlled by Checkboxes -->
+                        <div class="predictive-overlay-layer">
+                            <div class="predictive-zone" style="top: 48%; left: 62%;">
+                                <div class="scanning-box-corner"></div>
+                                <span class="warning-ping"></span>
+                                <div>
+                                    <p class="overlay-tag">PREDICTIVE THREAT VECTOR</p>
+                                    <p class="overlay-subtext">Confidence Level: 89.4%</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="socio-economic-overlay-layer">
+                            <div class="socio-marker" style="top: 15%; left: 15%;">
+                                <p class="socio-header"><i class="fa-solid fa-microchip-ai"></i> SE-INDEX ANOMALY</p>
+                                <p>Strain Weight: <span style="color:#eab308; font-weight:bold;">82.1%</span></p>
+                            </div>
+                        </div>
+
+                        <div class="map-corner-decal top-left-decal">SYS.LOC // 12.9716° N, 77.5946° E</div>
+                        <div class="map-corner-decal bottom-right-decal">SCALE FRAME // 1:25,000</div>
+                        <div class="hud-scanner"></div>
+                    </div>
+
+                    <!-- Sidebar Legend Block within Map Dashboard -->
+                    <div class="map-legend-sidebar">
+                        <h4><i class="fa-solid fa-layer-group"></i> Layer Indices</h4>
+                        <div class="legend-list">
+                            <div class="legend-item">
+                                <span class="legend-color base-crime"></span>
+                                <div><h5>Live Active Incidents</h5><p>Verified current reporting cycles</p></div>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color predict-crime"></span>
+                                <div><h5>Predictive Forecasts</h5><p>Algorithmic hot-zones next 30d</p></div>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color socio-crime"></span>
+                                <div><h5>Socio Strain Index</h5><p>Economic and density vulnerability</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+
+            <!-- 2. AUTOMATED CASE CARDS INDEX DASHBOARD FRAME -->
+            <main class="dash-view view-cards">
+                <div class="view-header">
+                    <h2><i class="fa-solid fa-folder-tree"></i> AUTOMATED INVESTIGATOR SUMMARY DESK</h2>
+                    <p>Live synchronized operational intelligence briefs and cross-references</p>
+                </div>
+
+                <div class="cards-dashboard-grid">
+                    <!-- Card 1: Main Intelligence Profile -->
+                    <div class="intel-summary-card">
+                        <div class="card-hud-controls">
+                            <button class="hud-btn"><i class="fa-solid fa-thumbtack"></i></button>
+                            <button class="hud-btn"><i class="fa-solid fa-arrow-down-to-line"></i></button>
+                        </div>
+                        <span class="card-classification-badge">VECTOR REF // #CB-892</span>
+                        <h3>Operational Case Brief</h3>
+                        <p class="card-narrative">Commercial pattern burglary tracked across Hubli Industrial Sector. Modus operandi details structural entry via compromised rear parameter pathways during early morning operational blindspots.</p>
+                        <div class="card-footer-tags">
+                            <span class="tag-status active">ACTIVE FIELD FILE</span>
+                            <span class="tag-division">HUBLI-D SEC</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Risk Profile Scoreboard Matrix -->
+                    <div class="intel-summary-card">
+                        <div class="card-hud-controls">
+                            <button class="hud-btn"><i class="fa-solid fa-thumbtack"></i></button>
+                            <button class="hud-btn"><i class="fa-solid fa-arrow-down-to-line"></i></button>
+                        </div>
+                        <span class="card-classification-badge">THREAT MATRIX // REAL-TIME</span>
+                        <h3>Risk Score Profiler</h3>
+                        
+                        <div class="risk-matrix-display">
+                            <div class="big-score-metric">84%</div>
+                            <div class="score-breakdown-details">
+                                <p>Recidivism Trend: <span class="danger-highlight">Extreme Threat</span></p>
+                                <p>Local Socio Strain: <span class="warning-highlight">High Density Zone</span></p>
+                            </div>
+                        </div>
+                        <div class="card-footer-tags">
+                            <span class="tag-status threat-level-1">PRIORITY ALPHA LEVEL-1</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Cross Match Precedents Grid -->
+                    <div class="intel-summary-card">
+                        <div class="card-hud-controls">
+                            <button class="hud-btn"><i class="fa-solid fa-thumbtack"></i></button>
+                            <button class="hud-btn"><i class="fa-solid fa-arrow-down-to-line"></i></button>
+                        </div>
+                        <span class="card-classification-badge">CROSS-REF MATCHING MATRIX</span>
+                        <h3>Similar Historical Precedents</h3>
+                        <ul class="precedent-connection-links">
+                            <li><i class="fa-solid fa-link-slash"></i> <strong>FIR #412/25:</strong> 92% MO correlation match index</li>
+                            <li><i class="fa-solid fa-link-slash"></i> <strong>FIR #108/26:</strong> 85% MO correlation match index</li>
+                        </ul>
+                        <div class="card-footer-tags">
+                            <span class="tag-status matches-found">2 SYSTEM CROSS-MATCHES</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+
+            <!-- 3. AI COMMUNICATIONS TERMINAL DASHBOARD FRAME -->
+            <main class="dash-view view-chat">
+                <div class="view-header">
+                    <h2><i class="fa-solid fa-brain"></i> INTELLIGENT COMMUNICATIONS TERMINAL</h2>
+                    <p>Natural language processing node and database entity parser</p>
+                </div>
+
+                <div class="chat-dashboard-layout">
+                    <div class="chat-main-terminal">
+                        <div class="chat-output-logs">
+                            <div class="terminal-motd">
+                                <i class="fa-solid fa-terminal"></i>
+                                <span>Secure mainframe infrastructure operational. Type natural queries below or select custom workflows.</span>
+                            </div>
+
+                            {% for chat in chat_history %}
+                                <div class="bubble user-bubble">{{ chat.user }}</div>
+                                <div class="bubble ai-bubble">
+                                    <div class="ai-header-node"><i class="fa-solid fa-robot"></i> KSP INTEL ENGINE:</div>
+                                    <div class="ai-body-text">{{ chat.ai }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <!-- Chat input with native suggestions engine mapping -->
+                        <form action="/send_message" method="POST" class="terminal-input-bar">
+                            <input 
+                                type="text" 
+                                name="user_query" 
+                                list="dock-suggestions" 
+                                placeholder="Query state patterns, historical links, or regional risks..." 
+                                autocomplete="off" 
+                                required
+                            >
+                            <datalist id="dock-suggestions">
+                                <option value="Show unsolved cases in Hubli Industrial Sector over last 6 months">
+                                <option value="Compare property crime rate vs unemployment stress index in Metro South">
+                                <option value="Trace operational connections and hidden links for Suspect S. Kumar">
+                                <option value="Show predictive risk hotspots for the next 30 days">
+                            </datalist>
+                            <button type="submit"><i class="fa-solid fa-play"></i> EXECUTE</button>
+                        </form>
+                    </div>
+
+                    <!-- Right Hand Meta Parser Sidecar Panel inside Chat Panel -->
+                    <div class="chat-entity-sidecar">
+                        <div class="sidecar-title">DETECTED ENTITY PARSER</div>
+                        <div class="entity-group">
+                            <span class="parse-chip chip-loc"><i class="fa-solid fa-location-dot"></i> Hubli-Dharwad</span>
+                            <span class="parse-chip chip-time"><i class="fa-solid fa-clock"></i> Last 6 Months</span>
+                            <span class="parse-chip chip-type"><i class="fa-solid fa-mask"></i> Property Theft</span>
+                            <span class="parse-chip chip-target"><i class="fa-solid fa-user-secret"></i> S. Kumar</span>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{% extends 'layout.html' %}
+{% block content %}
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="color: #10b981; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-clipboard-list"></i> {{ t.get('nav_decision', '10. Investigator Decision Support') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">
+                Automated Case Summaries, Investigation Timelines & Recommended Leads
+            </p>
+        </div>
+        <a href="{{ url_for('chatbot_dashboard') }}" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t['back_btn'] }}
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start;">
+
+        <!-- CASE LIST -->
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 14px; max-height: 640px; overflow-y: auto;">
+            <h4 style="color: #94a3b8; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.6px; margin: 0 0 10px 4px;">Active Case Registry</h4>
+            {% for s in summaries %}
+            <a href="{{ url_for('decision_support') }}?fir={{ s.fir.fir_no }}" style="text-decoration:none; display:block; background: {% if active.fir.fir_no == s.fir.fir_no %}#1e293b{% else %}#0b0f19{% endif %}; border: 1px solid {% if active.fir.fir_no == s.fir.fir_no %}#38bdf8{% else %}#1e293b{% endif %}; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px;">
+                <div style="font-family: monospace; font-size: 0.72rem; color: #38bdf8;">{{ s.fir.fir_no }} {% if s.fir.fir_no in priority_firs %}<i class="fa-solid fa-star" style="color:#c084fc;"></i>{% endif %}</div>
+                <div style="font-size: 0.85rem; color: #e2e8f0; font-weight: 600; margin: 3px 0;">{{ s.fir.crime_type }}</div>
+                <div style="font-size: 0.72rem; color: #94a3b8;">{{ s.fir.district_name }} &bull; {{ s.fir.date }}</div>
+                <span style="display:inline-block; margin-top:5px; font-size: 0.65rem; font-weight:bold; padding: 2px 7px; border-radius: 10px; background: {% if s.fir.status == 'Closed' %}rgba(148,163,184,0.15); color:#94a3b8{% elif s.fir.status == 'Charge Sheet Filed' %}rgba(16,185,129,0.15); color:#10b981{% else %}rgba(249,115,22,0.15); color:#f97316{% endif %};">{{ s.fir.status }}</span>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- ACTIVE CASE DETAIL -->
+        <div style="display:flex; flex-direction: column; gap: 18px;">
+
+            <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+                <div style="display:flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="margin:0; color:#ffffff;"><i class="fa-solid fa-folder-open"></i> {{ active.fir.fir_no }} — {{ active.fir.crime_type }}</h3>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <form action="{{ url_for('toggle_priority', fir_no=active.fir.fir_no) }}" method="POST">
+                            <button type="submit" title="Flag as priority case" style="background: {% if active.fir.fir_no in priority_firs %}rgba(168,85,247,0.2){% else %}#1e293b{% endif %}; border: 1px solid {% if active.fir.fir_no in priority_firs %}#a855f7{% else %}#334155{% endif %}; color: {% if active.fir.fir_no in priority_firs %}#c084fc{% else %}#94a3b8{% endif %}; padding: 6px 12px; border-radius: 6px; cursor:pointer; font-size:0.78rem; font-weight:bold; display:flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-star"></i> {% if active.fir.fir_no in priority_firs %}Priority Flagged{% else %}Flag as Priority{% endif %}
+                            </button>
+                        </form>
+                        <span style="font-size: 0.75rem; font-weight:bold; padding: 4px 10px; border-radius: 12px; background: {% if active.fir.status == 'Closed' %}rgba(148,163,184,0.15); color:#94a3b8{% elif active.fir.status == 'Charge Sheet Filed' %}rgba(16,185,129,0.15); color:#10b981{% else %}rgba(249,115,22,0.15); color:#f97316{% endif %};">{{ active.fir.status }}</span>
+                    </div>
+                </div>
+                <p style="font-size: 0.85rem; color: #94a3b8; margin: 10px 0;">{{ active.fir.description }}</p>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 10px; font-size: 0.8rem; margin-top: 12px;">
+                    <div><strong style="color:#38bdf8;">Section:</strong> {{ active.fir.ipc_section }}</div>
+                    <div><strong style="color:#38bdf8;">Station:</strong> {{ active.fir.police_station }}</div>
+                    <div><strong style="color:#38bdf8;">Accused:</strong> {{ active.fir.accused|join(', ') }}</div>
+                    <div><strong style="color:#38bdf8;">Victim(s):</strong> {{ active.fir.victims|join(', ') }}</div>
+                </div>
+                <p style="font-size: 0.8rem; color: #64748b; margin-top: 10px;"><i class="fa-solid fa-magnifying-glass"></i> MO: {{ active.fir.modus_operandi }}</p>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+
+                <!-- TIMELINE -->
+                <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+                    <h4 style="color: #38bdf8; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-timeline"></i> Investigation Timeline</h4>
+                    <div style="border-left: 2px solid #1e293b; padding-left: 16px; display:flex; flex-direction:column; gap:16px;">
+                        {% for step in active.timeline %}
+                        <div style="position:relative;">
+                            <div style="position:absolute; left:-21px; top:2px; width:10px; height:10px; border-radius:50%; background:#38bdf8;"></div>
+                            <div style="font-size:0.82rem; font-weight:bold; color:#e2e8f0;">{{ step.stage }}</div>
+                            <div style="font-size:0.72rem; color:#64748b; margin: 2px 0;">{{ step.date }}</div>
+                            <div style="font-size:0.78rem; color:#94a3b8;">{{ step.detail }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- RECOMMENDED LEADS -->
+                <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+                    <h4 style="color: #f59e0b; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-lightbulb"></i> Recommended Investigative Leads</h4>
+                    <ul style="margin:0; padding-left: 18px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.9;">
+                        {% for lead in active.leads %}
+                        <li>{{ lead }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- SIMILAR PAST CASES -->
+            <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+                <h4 style="color: #a855f7; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-clone"></i> Similar Past Cases & Outcomes</h4>
+                {% if active.similar_cases %}
+                <table style="width:100%; border-collapse: collapse; text-align:left; font-size: 0.82rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #1e293b; color:#94a3b8;">
+                            <th style="padding:8px;">FIR No.</th>
+                            <th style="padding:8px;">District</th>
+                            <th style="padding:8px;">Date</th>
+                            <th style="padding:8px;">Match</th>
+                            <th style="padding:8px;">Status</th>
+                            <th style="padding:8px;">Common Accused</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in active.similar_cases %}
+                        <tr style="border-bottom: 1px solid #1e293b;">
+                            <td style="padding:9px; font-family:monospace; color:#38bdf8;"><a href="{{ url_for('decision_support') }}?fir={{ s.fir_no }}" style="color:#38bdf8;">{{ s.fir_no }}</a></td>
+                            <td style="padding:9px; color:#e2e8f0;">{{ s.district }}</td>
+                            <td style="padding:9px; color:#94a3b8;">{{ s.date }}</td>
+                            <td style="padding:9px;"><span style="background: rgba(168,85,247,0.15); color:#c084fc; padding:2px 8px; border-radius:4px; font-weight:bold;">{{ s.score }}%</span></td>
+                            <td style="padding:9px; color:#94a3b8;">{{ s.status }}</td>
+                            <td style="padding:9px; color:#94a3b8;">{{ s.common_accused|join(', ') if s.common_accused else '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="font-size:0.8rem; color:#64748b;">No strongly similar prior cases found in CaseMaster.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

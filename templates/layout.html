@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSP Crime Analytics Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background-color: #070a12; color: #e2e8f0; font-family: 'Segoe UI', system-ui, sans-serif; display: flex; height: 100vh; overflow: hidden; }
+        
+        .sidebar { width: 260px; background-color: #0b0f19; border-right: 1px solid #1e293b; display: flex; flex-direction: column; justify-content: space-between; padding: 20px 0; }
+        .brand-section { padding: 0 20px 20px 20px; border-bottom: 1px solid #1e293b; }
+        .brand-title { font-size: 1.1rem; font-weight: 800; color: #ffffff; text-transform: uppercase; letter-spacing: 0.5px; }
+        .brand-subtitle { font-size: 0.75rem; color: #38bdf8; font-weight: 600; margin-top: 2px; }
+        
+        .nav-group { display: flex; flex-direction: column; gap: 4px; padding: 20px 10px; flex-grow: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; color: #94a3b8; text-decoration: none; font-size: 0.9rem; font-weight: 500; border-radius: 6px; transition: all 0.2s ease; }
+        .nav-item:hover { background-color: #1e293b; color: #ffffff; }
+        .nav-item.active { background-color: #1e293b; color: #38bdf8; font-weight: 600; box-shadow: inset 4px 0 0 #38bdf8; }
+
+        .workspace { flex-grow: 1; display: flex; flex-direction: column; height: 100vh; overflow-y: auto; background-color: #070a12; }
+        .top-navbar { height: 60px; background-color: #0b0f19; border-bottom: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; }
+        
+        /* Language Toggle Button Group */
+        .lang-pills { display: flex; gap: 6px; background: #111827; padding: 4px; border-radius: 6px; border: 1px solid #1e293b; }
+        .lang-btn { text-decoration: none; padding: 5px 10px; font-size: 0.8rem; font-weight: bold; color: #94a3b8; border-radius: 4px; transition: all 0.2s; }
+        .lang-btn.active { background: #38bdf8; color: #0b0f19; }
+        .lang-btn:hover:not(.active) { color: #ffffff; background: #1e293b; }
+
+        .status-badge { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-family: monospace; font-weight: bold; background: #111827; border: 1px solid #1e293b; padding: 6px 12px; border-radius: 20px; color: #10b981; }
+        .status-dot { width: 6px; height: 6px; background-color: #10b981; border-radius: 50%; box-shadow: 0 0 8px #10b981; }
+        .user-panel { padding: 15px 20px; border-top: 1px solid #1e293b; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; color: #94a3b8; }
+
+        /* --- Additive design polish (new, does not alter rules above) --- */
+        html { scroll-behavior: smooth; }
+        .workspace { scrollbar-width: thin; scrollbar-color: #1e293b #070a12; }
+        .workspace::-webkit-scrollbar { width: 8px; }
+        .workspace::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+        .workspace::-webkit-scrollbar-thumb:hover { background: #334155; }
+        a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+        @keyframes ksp-fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .workspace > div[style*="flex-grow: 1"] { animation: ksp-fade-in 0.35s ease; }
+        #spotlight-trigger:hover { border-color: #38bdf8 !important; color: #e2e8f0 !important; }
+        #bell-trigger:hover { border-color: #f59e0b !important; }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar">
+        <div>
+            <div class="brand-section">
+                <div class="brand-title">{{ t.title }}</div>
+                <div class="brand-subtitle">{{ t.subtitle }}</div>
+            </div>
+            
+            <nav class="nav-group">
+                <a href="/dashboard/overview" class="nav-item {% if request.path == '/dashboard/overview' %}active{% endif %}">
+                    <i class="fa-solid fa-satellite-dish"></i> {{ t.get('nav_overview', '0. Command Overview') }}
+                </a>
+                <a href="/dashboard/chatbot" class="nav-item {% if request.path == '/dashboard/chatbot' %}active{% endif %}">
+                    <i class="fa-solid fa-comments"></i> {{ t.nav_chat }}
+                </a>
+                <a href="/dashboard/heatmap" class="nav-item {% if request.path == '/dashboard/heatmap' %}active{% endif %}">
+                    <i class="fa-solid fa-map-location-dot"></i> {{ t.nav_heat }}
+                </a>
+                <a href="/dashboard/analytics" class="nav-item {% if request.path == '/dashboard/analytics' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i> {{ t.nav_analytics }}
+                </a>
+                {% set access = session.get('role_access', []) %}
+                {% if 'graph' in access %}
+                <a href="/dashboard/graphical-analysis" class="nav-item {% if request.path == '/dashboard/graphical-analysis' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-pie"></i> {{ t.nav_graph }}
+                </a>
+                {% endif %}
+                {% if 'socio' in access %}
+                <a href="/dashboard/sociological-insights" class="nav-item {% if request.path == '/dashboard/sociological-insights' %}active{% endif %}">
+                    <i class="fa-solid fa-users-viewfinder"></i> {{ t.nav_socio }}
+                </a>
+                {% endif %}
+                {% if 'network' in access %}
+                <a href="/dashboard/network" class="nav-item {% if request.path == '/dashboard/network' %}active{% endif %}">
+                    <i class="fa-solid fa-diagram-project"></i> {{ t.get('nav_network', '6. Criminal Network Analysis') }}
+                </a>
+                {% endif %}
+                {% if 'financial' in access %}
+                <a href="/dashboard/financial-analysis" class="nav-item {% if request.path == '/dashboard/financial-analysis' %}active{% endif %}">
+                    <i class="fa-solid fa-sitemap"></i> {{ t.get('nav_financial', '7. Financial Link Analysis') }}
+                </a>
+                {% endif %}
+                {% if 'forecasting' in access %}
+                <a href="/dashboard/forecasting" class="nav-item {% if request.path == '/dashboard/forecasting' %}active{% endif %}">
+                    <i class="fa-solid fa-triangle-exclamation"></i> {{ t.get('nav_forecast', '8. Crime Forecasting & Alerts') }}
+                </a>
+                {% endif %}
+                {% if 'offender_profiling' in access %}
+                <a href="/dashboard/offender-profiling" class="nav-item {% if request.path == '/dashboard/offender-profiling' %}active{% endif %}">
+                    <i class="fa-solid fa-fingerprint"></i> {{ t.get('nav_offender', '9. Offender Profiling') }}
+                </a>
+                {% endif %}
+                {% if 'decision_support' in access %}
+                <a href="/dashboard/decision-support" class="nav-item {% if request.path == '/dashboard/decision-support' %}active{% endif %}">
+                    <i class="fa-solid fa-clipboard-list"></i> {{ t.get('nav_decision', '10. Investigator Decision Support') }}
+                </a>
+                {% endif %}
+                {% if 'audit' in access %}
+                <a href="/dashboard/audit-log" class="nav-item {% if request.path == '/dashboard/audit-log' %}active{% endif %}">
+                    <i class="fa-solid fa-shield-halved"></i> {{ t.get('nav_audit', '11. Governance & Audit Log') }}
+                </a>
+                {% endif %}
+                {% if 'admin_panel' in access %}
+                <a href="/admin" class="nav-item {% if request.path == '/admin' %}active{% endif %}" style="color:#f59e0b;">
+                    <i class="fa-solid fa-user-gear"></i> {{ t.get('nav_admin', '12. System Administration') }}
+                </a>
+                {% endif %}
+            </nav>
+        </div>
+
+        <div class="user-panel">
+            <div>
+                <i class="fa-solid fa-user-shield" style="margin-right: 5px; color: #38bdf8;"></i>
+                <span>{{ t.inspector }} <strong>{{ session.get('user_name', 'Samarth') }}</strong><br>
+                <span style="font-size: 0.7rem; color: #38bdf8; font-family: monospace;">{{ session.get('role', 'Investigator') }} // {{ session.get('clearance', '') }}</span></span>
+            </div>
+            <a href="/logout" style="color: #ef4444;" title="Log out"><i class="fa-solid fa-power-off"></i></a>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+
+        <!-- TOAST NOTIFICATIONS (new) -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div id="toast-stack" style="position: fixed; top: 16px; right: 16px; z-index: 1000; display: flex; flex-direction: column; gap: 8px;">
+            {% for category, message in messages %}
+            <div class="ksp-toast" style="background: #111827; border: 1px solid {% if category == 'error' %}#ef4444{% elif category == 'success' %}#10b981{% else %}#38bdf8{% endif %}; color: #e2e8f0; padding: 12px 16px; border-radius: 8px; font-size: 0.82rem; min-width: 260px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); display:flex; align-items:center; gap:10px;">
+                <i class="fa-solid {% if category == 'error' %}fa-circle-exclamation{% elif category == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}" style="color: {% if category == 'error' %}#ef4444{% elif category == 'success' %}#10b981{% else %}#38bdf8{% endif %};"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        <script>
+            setTimeout(() => {
+                const stack = document.getElementById('toast-stack');
+                if (stack) { stack.style.transition = 'opacity 0.5s ease'; stack.style.opacity = '0'; setTimeout(() => stack.remove(), 500); }
+            }, 4500);
+        </script>
+        {% endif %}
+        {% endwith %}
+
+        <header class="top-navbar">
+            
+            <!-- Native Language Selector Bar -->
+            <div class="lang-pills">
+                <a href="/set_language/en" class="lang-btn {% if session.get('lang', 'en') == 'en' %}active{% endif %}">English</a>
+                <a href="/set_language/hi" class="lang-btn {% if session.get('lang') == 'hi' %}active{% endif %}">हिंदी</a>
+                <a href="/set_language/mr" class="lang-btn {% if session.get('lang') == 'mr' %}active{% endif %}">मराठी</a>
+                <a href="/set_language/kn" class="lang-btn {% if session.get('lang') == 'kn' %}active{% endif %}">ಕನ್ನಡ</a>
+            </div>
+
+            <div style="display:flex; align-items:center; gap: 16px;">
+
+                <!-- SPOTLIGHT SEARCH TRIGGER -->
+                <button id="spotlight-trigger" onclick="openSpotlight()" style="display:flex; align-items:center; gap:8px; background:#111827; border:1px solid #1e293b; color:#94a3b8; padding:7px 12px; border-radius:20px; cursor:pointer; font-size:0.78rem;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Search CaseMaster...
+                    <span style="background:#1e293b; color:#64748b; font-family:monospace; font-size:0.65rem; padding:1px 6px; border-radius:4px; margin-left:6px;">Ctrl K</span>
+                </button>
+
+                <!-- NOTIFICATION BELL -->
+                <div style="position:relative;">
+                    <button id="bell-trigger" onclick="toggleAlertsDropdown()" style="position:relative; background:#111827; border:1px solid #1e293b; color:#f59e0b; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:0.95rem;">
+                        <i class="fa-solid fa-bell"></i>
+                        {% if nav_alert_count %}
+                        <span style="position:absolute; top:-4px; right:-4px; background:#ef4444; color:white; font-size:0.62rem; font-weight:bold; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center;">{{ nav_alert_count }}</span>
+                        {% endif %}
+                    </button>
+                    <div id="alerts-dropdown" style="display:none; position:absolute; right:0; top:44px; width:320px; background:#111827; border:1px solid #1e293b; border-radius:8px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); z-index:200; padding:12px;">
+                        <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase; letter-spacing:0.5px; font-weight:bold; margin-bottom:8px;">Early Warning Alerts</div>
+                        {% for alert in nav_alerts %}
+                        <div style="border-left:3px solid {% if alert.level == 'CRITICAL' %}#ef4444{% elif alert.level == 'HIGH' %}#f97316{% else %}#f59e0b{% endif %}; padding:6px 0 6px 10px; margin-bottom:6px;">
+                            <div style="font-size:0.62rem; font-weight:900; color:{% if alert.level == 'CRITICAL' %}#ef4444{% elif alert.level == 'HIGH' %}#f97316{% else %}#f59e0b{% endif %};">{{ alert.level }}</div>
+                            <div style="font-size:0.78rem; color:#e2e8f0;">{{ alert.title }}</div>
+                        </div>
+                        {% else %}
+                        <p style="font-size:0.78rem; color:#64748b;">No active alerts.</p>
+                        {% endfor %}
+                        <a href="/dashboard/forecasting" style="display:block; text-align:center; font-size:0.75rem; color:#38bdf8; text-decoration:none; font-weight:bold; margin-top:6px;">View All →</a>
+                    </div>
+                </div>
+
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    <span>{{ t.status }} // {{ t.clearance }}</span>
+                </div>
+            </div>
+        </header>
+        
+        <div style="flex-grow: 1; position: relative;">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <!-- GLOBAL SPOTLIGHT SEARCH MODAL -->
+    <div id="spotlight-overlay" style="display:none; position:fixed; inset:0; background:rgba(3,6,12,0.75); backdrop-filter: blur(2px); z-index:999; align-items:flex-start; justify-content:center; padding-top:100px;">
+        <div style="width:100%; max-width:560px; background:#111827; border:1px solid #334155; border-radius:10px; box-shadow:0 25px 50px rgba(0,0,0,0.6); overflow:hidden;">
+            <div style="display:flex; align-items:center; gap:10px; padding:14px 16px; border-bottom:1px solid #1e293b;">
+                <i class="fa-solid fa-magnifying-glass" style="color:#38bdf8;"></i>
+                <input id="spotlight-input" type="text" placeholder="Search FIR number, accused, victim, or district..." autocomplete="off"
+                       style="flex:1; background:transparent; border:none; outline:none; color:#ffffff; font-size:0.95rem;">
+                <span style="font-family:monospace; font-size:0.65rem; color:#64748b; background:#1e293b; padding:2px 6px; border-radius:4px;">ESC</span>
+            </div>
+            <div id="spotlight-results" style="max-height:360px; overflow-y:auto; padding:8px;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ---- Notification bell dropdown ----
+        function toggleAlertsDropdown() {
+            const d = document.getElementById('alerts-dropdown');
+            d.style.display = (d.style.display === 'none' || !d.style.display) ? 'block' : 'none';
+        }
+        document.addEventListener('click', function(e) {
+            const bell = document.getElementById('bell-trigger');
+            const dropdown = document.getElementById('alerts-dropdown');
+            if (dropdown && bell && !bell.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // ---- Global spotlight search (Ctrl+K) ----
+        function openSpotlight() {
+            document.getElementById('spotlight-overlay').style.display = 'flex';
+            const input = document.getElementById('spotlight-input');
+            input.value = '';
+            document.getElementById('spotlight-results').innerHTML = '';
+            setTimeout(() => input.focus(), 50);
+        }
+        function closeSpotlight() {
+            document.getElementById('spotlight-overlay').style.display = 'none';
+        }
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                openSpotlight();
+            }
+            if (e.key === 'Escape') closeSpotlight();
+        });
+        document.getElementById('spotlight-overlay').addEventListener('click', function(e) {
+            if (e.target === this) closeSpotlight();
+        });
+
+        let spotlightTimer;
+        document.getElementById('spotlight-input').addEventListener('input', function(e) {
+            clearTimeout(spotlightTimer);
+            const q = e.target.value.trim();
+            const resultsBox = document.getElementById('spotlight-results');
+            if (q.length < 2) { resultsBox.innerHTML = ''; return; }
+            spotlightTimer = setTimeout(() => {
+                fetch('/api/search?q=' + encodeURIComponent(q))
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.length) {
+                            resultsBox.innerHTML = '<div style="padding:16px; color:#64748b; font-size:0.82rem; text-align:center;">No matches in CaseMaster.</div>';
+                            return;
+                        }
+                        const typeColors = { FIR: '#38bdf8', Accused: '#ef4444', Victim: '#10b981', District: '#a855f7' };
+                        resultsBox.innerHTML = data.map(r => `
+                            <a href="${r.url}" style="display:flex; justify-content:space-between; align-items:center; text-decoration:none; padding:10px 12px; border-radius:6px; margin-bottom:2px;"
+                               onmouseover="this.style.background='#1e293b'" onmouseout="this.style.background='transparent'">
+                                <div>
+                                    <div style="font-size:0.85rem; color:#e2e8f0; font-weight:600;">${r.label}</div>
+                                    <div style="font-size:0.72rem; color:#94a3b8;">${r.sub}</div>
+                                </div>
+                                <span style="font-size:0.62rem; font-weight:bold; padding:2px 8px; border-radius:10px; background:${typeColors[r.type]}22; color:${typeColors[r.type]};">${r.type}</span>
+                            </a>
+                        `).join('');
+                    });
+            }, 200);
+        });
+    </script>
+
+</body>
+</html>

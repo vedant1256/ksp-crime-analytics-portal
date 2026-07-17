@@ -1,0 +1,81 @@
+{% extends 'layout.html' %}
+{% block content %}
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="color: #ef4444; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-fingerprint"></i> {{ t.get('nav_offender', '9. Offender Profiling') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">
+                Behavioral Analysis, Repeat-Offender Detection & Criminology-Based Risk Scoring
+            </p>
+        </div>
+        <a href="{{ url_for('chatbot_dashboard') }}" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t['back_btn'] }}
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;">
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Profiled Offenders</span>
+            <h3 style="color: #38bdf8; margin-top: 5px; font-size: 1.4rem;">{{ profiles|length }}</h3>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Critical / High Risk</span>
+            <h3 style="color: #ef4444; margin-top: 5px; font-size: 1.4rem;">{{ profiles|selectattr('risk_level','in',['Critical','High'])|list|length }}</h3>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Districts Under Watch</span>
+            <h3 style="color: #f59e0b; margin-top: 5px; font-size: 1.4rem;">{{ profiles|map(attribute='district_base')|unique|list|length }}</h3>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Avg. Risk Score</span>
+            <h3 style="color: #a855f7; margin-top: 5px; font-size: 1.4rem;">{{ (profiles|sum(attribute='risk_score') / profiles|length)|round(1) }}/100</h3>
+        </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+        {% for p in profiles %}
+        <div style="background: #111827; border: 1px solid #1e293b; border-left: 4px solid {% if p.risk_level == 'Critical' %}#ef4444{% elif p.risk_level == 'High' %}#f97316{% elif p.risk_level == 'Medium-High' %}#f59e0b{% else %}#38bdf8{% endif %}; border-radius: 8px; padding: 20px;">
+            <div style="display:flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+                <div>
+                    <h3 style="margin:0; color:#ffffff; font-size: 1.1rem;">
+                        <i class="fa-solid fa-user"></i> {{ p.name }}
+                        {% if p.aliases %}<span style="font-size:0.75rem; color:#64748b; font-weight: normal;">alias "{{ p.aliases|join(', ') }}"</span>{% endif %}
+                    </h3>
+                    <p style="margin: 4px 0 0 0; font-size: 0.8rem; color: #94a3b8;">
+                        {{ p.age }} yrs, {{ p.gender }} &bull; Base: {{ p.district_base }} &bull; {{ p.prior_case_count }} prior case(s)
+                    </p>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-family: monospace; font-size: 1.6rem; font-weight: bold; color: {% if p.risk_level == 'Critical' %}#ef4444{% elif p.risk_level == 'High' %}#f97316{% elif p.risk_level == 'Medium-High' %}#f59e0b{% else %}#38bdf8{% endif %};">
+                        {{ p.risk_score }}<span style="font-size:0.9rem; color:#64748b;">/100</span>
+                    </div>
+                    <span style="font-size: 0.7rem; font-weight: bold; letter-spacing: 0.5px; text-transform: uppercase; color: #94a3b8;">{{ p.risk_level }} RISK</span>
+                </div>
+            </div>
+
+            <div style="background: #1e293b; border-radius: 4px; height: 8px; margin: 12px 0; overflow: hidden;">
+                <div style="height:100%; width: {{ p.risk_score }}%; background: {% if p.risk_level == 'Critical' %}#ef4444{% elif p.risk_level == 'High' %}#f97316{% elif p.risk_level == 'Medium-High' %}#f59e0b{% else %}#38bdf8{% endif %};"></div>
+            </div>
+
+            <div style="display:flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px;">
+                {% for tag in p.behavioral_tags %}
+                <span style="background: rgba(168,85,247,0.15); color:#c084fc; border:1px solid rgba(168,85,247,0.3); font-size:0.7rem; font-weight:bold; padding:3px 9px; border-radius:12px;">{{ tag }}</span>
+                {% endfor %}
+            </div>
+
+            <p style="font-size: 0.82rem; color: #cbd5e1; line-height: 1.6; margin: 0 0 10px 0;">
+                <i class="fa-solid fa-brain" style="color:#a855f7;"></i> <strong>Behavioral Assessment:</strong> {{ p.notes }}
+            </p>
+
+            <div style="display:flex; gap: 24px; flex-wrap: wrap; font-size: 0.78rem; color: #94a3b8; border-top: 1px dashed #1e293b; padding-top: 10px;">
+                <span><strong style="color:#e2e8f0;">Prior FIRs:</strong> {{ p.priors|join(', ') }}</span>
+                <span><strong style="color:#e2e8f0;">Known Associates:</strong> {{ p.associates|join(', ') if p.associates else 'None on record' }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+{% endblock %}

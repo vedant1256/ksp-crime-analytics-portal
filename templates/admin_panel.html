@@ -1,0 +1,135 @@
+{% extends 'layout.html' %}
+{% block content %}
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="color: #f59e0b; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-user-gear"></i> {{ t.get('nav_admin', '12. System Administration') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">
+                Provision, promote, and deactivate officer accounts. Full system-level control.
+            </p>
+        </div>
+        <a href="{{ url_for('command_overview') }}" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t['back_btn'] }}
+        </a>
+    </div>
+
+    <!-- STATS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px;">
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 16px;">
+            <div style="font-size:1.6rem; font-weight:900; font-family:monospace; color:#38bdf8;">{{ stats.total_officers }}</div>
+            <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase;">Registered Officers</div>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 16px;">
+            <div style="font-size:1.6rem; font-weight:900; font-family:monospace; color:#a855f7;">{{ stats.total_logs }}</div>
+            <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase;">Total Audit Events</div>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 16px;">
+            <div style="font-size:1.6rem; font-weight:900; font-family:monospace; color:#f59e0b;">{{ stats.total_priority_cases }}</div>
+            <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase;">Priority-Flagged Cases</div>
+        </div>
+        {% for role in roles %}
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 16px;">
+            <div style="font-size:1.6rem; font-weight:900; font-family:monospace; color:#10b981;">{{ stats.role_breakdown[role] }}</div>
+            <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase;">{{ role }}(s)</div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start;">
+
+        <!-- OFFICER TABLE -->
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 20px;">
+            <h4 style="color: #38bdf8; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-users-gear"></i> Officer Account Registry</h4>
+            <div style="overflow-x:auto;">
+            <table style="width:100%; border-collapse: collapse; text-align:left; font-size: 0.8rem; min-width: 640px;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #1e293b; color:#94a3b8;">
+                        <th style="padding:8px;">Badge</th>
+                        <th style="padding:8px;">Name</th>
+                        <th style="padding:8px;">Rank / Role</th>
+                        <th style="padding:8px;">Clearance</th>
+                        <th style="padding:8px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in officers %}
+                    <tr style="border-bottom: 1px solid #1e293b;">
+                        <td style="padding:9px; font-family:monospace; color:#38bdf8;">{{ o.badge_number }}</td>
+                        <td style="padding:9px; color:#e2e8f0; font-weight:600;">{{ o.full_name }}</td>
+                        <td style="padding:9px;">
+                            <form action="{{ url_for('admin_update_officer', officer_id=o.id) }}" method="POST" style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <input type="text" name="rank" value="{{ o.rank }}" style="width:110px; background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:4px 6px; border-radius:4px; font-size:0.72rem;">
+                                <select name="role" style="background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:4px 6px; border-radius:4px; font-size:0.72rem;">
+                                    {% for r in roles %}
+                                    <option value="{{ r }}" {% if o.role == r %}selected{% endif %}>{{ r }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button type="submit" style="background:#1e293b; border:1px solid #38bdf8; color:#38bdf8; padding:4px 10px; border-radius:4px; font-size:0.7rem; font-weight:bold; cursor:pointer;">Save</button>
+                            </form>
+                        </td>
+                        <td style="padding:9px; color:#64748b; font-size:0.72rem;">{{ o.clearance }}</td>
+                        <td style="padding:9px;">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <form action="{{ url_for('admin_reset_password', officer_id=o.id) }}" method="POST" style="display:flex; gap:4px;" onsubmit="return confirmPw(this);">
+                                    <input type="password" name="new_password" placeholder="New password" style="width:110px; background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:4px 6px; border-radius:4px; font-size:0.7rem;">
+                                    <button type="submit" style="background:#1e293b; border:1px solid #f59e0b; color:#f59e0b; padding:4px 8px; border-radius:4px; font-size:0.68rem; font-weight:bold; cursor:pointer;" title="Reset password"><i class="fa-solid fa-key"></i></button>
+                                </form>
+                                <form action="{{ url_for('admin_delete_officer', officer_id=o.id) }}" method="POST" onsubmit="return confirm('Deactivate and remove {{ o.badge_number }}? This cannot be undone.');">
+                                    <button type="submit" style="background:#1e293b; border:1px solid #ef4444; color:#ef4444; padding:4px 8px; border-radius:4px; font-size:0.68rem; font-weight:bold; cursor:pointer;" title="Deactivate account"><i class="fa-solid fa-user-slash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+
+            <!-- PROVISION NEW OFFICER -->
+            <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 20px;">
+                <h4 style="color: #10b981; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-user-plus"></i> Provision New Officer</h4>
+                <form action="{{ url_for('admin_create_officer') }}" method="POST" style="display:flex; flex-direction:column; gap:10px;">
+                    <input type="text" name="badge_number" placeholder="Badge number (e.g. KSP505)" required style="background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:8px 10px; border-radius:6px; font-size:0.8rem;">
+                    <input type="text" name="full_name" placeholder="Full name" required style="background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:8px 10px; border-radius:6px; font-size:0.8rem;">
+                    <input type="text" name="rank" placeholder="Rank (e.g. Sub-Inspector)" style="background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:8px 10px; border-radius:6px; font-size:0.8rem;">
+                    <select name="role" style="background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:8px 10px; border-radius:6px; font-size:0.8rem;">
+                        {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+                    </select>
+                    <input type="password" name="password" placeholder="Temporary password" required style="background:#0b0f19; border:1px solid #1e293b; color:#e2e8f0; padding:8px 10px; border-radius:6px; font-size:0.8rem;">
+                    <button type="submit" style="background:#10b981; color:#052e21; border:none; padding:10px; border-radius:6px; font-weight:bold; font-size:0.82rem; cursor:pointer;">
+                        <i class="fa-solid fa-plus"></i> Create Account
+                    </button>
+                </form>
+            </div>
+
+            <!-- RECENT ADMIN ACTIVITY -->
+            <div style="background: #111827; border: 1px solid #1e293b; border-radius: 10px; padding: 20px;">
+                <h4 style="color: #a855f7; margin: 0 0 14px 0; font-size: 0.9rem;"><i class="fa-solid fa-list-check"></i> Recent System Events</h4>
+                <div style="display:flex; flex-direction:column; gap:10px; max-height: 260px; overflow-y:auto;">
+                    {% for log in recent_logs %}
+                    <div style="font-size:0.76rem; border-bottom:1px dashed #1e293b; padding-bottom:8px;">
+                        <div style="color:#e2e8f0;">{{ log.user_name }} <span style="color:#64748b;">— {{ log.action }}</span></div>
+                        <div style="color:#475569; font-family:monospace; font-size:0.65rem;">{{ log.timestamp }}</div>
+                    </div>
+                    {% else %}
+                    <p style="font-size:0.78rem; color:#64748b;">No events yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+<script>
+    function confirmPw(form) {
+        const val = form.new_password.value;
+        if (!val) { alert('Enter a new password first.'); return false; }
+        return confirm('Reset password for this officer?');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'layout.html' %}
+{% block content %}
+<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+            <h2 style="color: #a855f7; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-diagram-project"></i> {{ t.get('nav_network', '6. Criminal Network Analysis') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">
+                Accused-to-Accused Associations, Co-Offending Links & Financial Entity Linkages
+            </p>
+        </div>
+        <a href="{{ url_for('chatbot_dashboard') }}" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t['back_btn'] }}
+        </a>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start;">
+
+        <div style="background: #0c1527; border: 1px solid #1e293b; border-radius: 8px; padding: 10px;">
+            <div id="network-graph" style="width: 100%; height: 560px; background: #03060c; border-radius: 6px;"></div>
+            <div style="display:flex; gap: 18px; padding: 12px 8px 4px 8px; font-size: 0.75rem; color: #94a3b8;">
+                <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#ef4444;margin-right:6px;"></span>Critical / High Risk Accused</span>
+                <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:6px;"></span>Medium Risk Accused</span>
+                <span><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:#38bdf8;margin-right:6px;"></span>Flagged Financial Entity</span>
+            </div>
+        </div>
+
+        <div style="display:flex; flex-direction: column; gap: 16px;">
+            <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 16px;">
+                <h4 style="color: #a855f7; margin: 0 0 10px 0; font-size: 0.9rem;"><i class="fa-solid fa-circle-nodes"></i> Network Summary</h4>
+                <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.6; margin:0;">
+                    {{ graph.nodes|length }} nodes and {{ graph.edges|length }} associations detected across active CaseMaster
+                    records. Click any node to inspect its profile and shared cases.
+                </p>
+            </div>
+
+            <div id="node-details" style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 16px; min-height: 180px;">
+                <h4 style="color: #38bdf8; margin: 0 0 10px 0; font-size: 0.9rem;"><i class="fa-solid fa-user-magnifying-glass"></i> Node Inspector</h4>
+                <p style="font-size: 0.8rem; color: #64748b;">Select a node on the graph to view details.</p>
+            </div>
+
+            <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 16px;">
+                <h4 style="color: #f59e0b; margin: 0 0 10px 0; font-size: 0.9rem;"><i class="fa-solid fa-people-group"></i> Detected Clusters</h4>
+                <ul style="margin:0; padding-left: 18px; font-size: 0.8rem; color: #94a3b8; line-height: 1.8;">
+                    <li>Dharwad–Belgaum vehicle theft / chain-snatching crew (Ravi Naik hub)</li>
+                    <li>Dharwad–Mysore cross-district mobility link (Suresh Patil)</li>
+                    <li>Bangalore cyber-fraud & mule-account ring (Vikram Shetty / Prakash Rao)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const rawNodes = {{ graph.nodes | tojson }};
+    const rawEdges = {{ graph.edges | tojson }};
+
+    const colorFor = (n) => {
+        if (n.group === 'financial') return '#38bdf8';
+        if (n.risk_level === 'Critical' || n.risk_level === 'High') return '#ef4444';
+        if (n.risk_level === 'Medium-High') return '#f97316';
+        return '#f59e0b';
+    };
+
+    const nodes = new vis.DataSet(rawNodes.map(n => ({
+        id: n.id,
+        label: n.label,
+        shape: n.group === 'financial' ? 'box' : 'dot',
+        size: n.group === 'financial' ? 18 : (14 + (n.risk_score || 40) / 6),
+        color: { background: colorFor(n), border: '#0b0f19', highlight: { background: '#ffffff', border: colorFor(n) } },
+        font: { color: '#e2e8f0', size: 13 },
+        title: n.group === 'financial' ? `Flagged Account: ${n.id}` : `${n.id} — Risk ${n.risk_score}/100 (${n.risk_level})`
+    })));
+
+    const edges = new vis.DataSet(rawEdges.map((e, i) => ({
+        id: i,
+        from: e.from,
+        to: e.to,
+        label: e.label,
+        arrows: '',
+        color: { color: '#334155', highlight: '#a855f7' },
+        font: { color: '#94a3b8', size: 10, strokeWidth: 0, align: 'top' },
+        smooth: { type: 'continuous' }
+    })));
+
+    const container = document.getElementById('network-graph');
+    const data = { nodes, edges };
+    const options = {
+        physics: { stabilization: true, barnesHut: { gravitationalConstant: -4000, springLength: 140 } },
+        interaction: { hover: true }
+    };
+    const network = new vis.Network(container, data, options);
+
+    const nodeMeta = {};
+    rawNodes.forEach(n => nodeMeta[n.id] = n);
+
+    network.on('click', function (params) {
+        const box = document.getElementById('node-details');
+        if (params.nodes.length > 0) {
+            const id = params.nodes[0];
+            const n = nodeMeta[id];
+            if (n.group === 'financial') {
+                box.innerHTML = `<h4 style="color:#38bdf8;margin:0 0 8px 0;font-size:0.9rem;"><i class="fa-solid fa-building-columns"></i> ${id}</h4>
+                    <p style="font-size:0.8rem;color:#94a3b8;">Flagged financial entity — see Financial Link Analysis module for transaction-level detail.</p>`;
+            } else {
+                box.innerHTML = `<h4 style="color:#ef4444;margin:0 0 8px 0;font-size:0.9rem;"><i class="fa-solid fa-user"></i> ${id}</h4>
+                    <p style="font-size:0.8rem;color:#94a3b8;line-height:1.7;">
+                    <strong>Risk:</strong> ${n.risk_score}/100 (${n.risk_level})<br>
+                    <strong>Base District:</strong> ${n.district || 'N/A'}</p>`;
+            }
+        } else {
+            box.innerHTML = `<h4 style="color:#38bdf8;margin:0 0 10px 0;font-size:0.9rem;"><i class="fa-solid fa-user-magnifying-glass"></i> Node Inspector</h4>
+                <p style="font-size:0.8rem;color:#64748b;">Select a node on the graph to view details.</p>`;
+        }
+    });
+</script>
+{% endblock %}

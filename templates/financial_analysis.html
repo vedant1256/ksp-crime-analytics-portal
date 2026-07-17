@@ -1,0 +1,103 @@
+{% extends 'layout.html' %}
+{% block content %}
+<main style="padding: 20px; background: #070a12; color: #e2e8f0; min-height: 85vh;">
+    
+    <!-- HEADER BAR -->
+    <div style="border-bottom: 2px solid #1e293b; padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="color: #f59e0b; margin: 0; font-size: 1.6rem;">
+                <i class="fa-solid fa-diagram-project"></i> {{ t.get('nav_financial', '7. Financial Link Analysis') }}
+            </h2>
+            <p style="color: #94a3b8; margin: 5px 0 0 0; font-size: 0.85rem;">
+                Money Trail Identification, Mule Account Networks & Suspicious Transaction Linkages
+            </p>
+        </div>
+        <a href="{{ url_for('chatbot_dashboard') }}" style="background: #1e293b; color: #38bdf8; border: 1px solid #38bdf8; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+            <i class="fa-solid fa-arrow-left"></i> {{ t['back_btn'] }}
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 25px;">
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Flagged Transaction Volume</span>
+            <h3 style="color: #ef4444; margin-top: 5px; font-size: 1.4rem;">{{ data.summary.total_flagged_volume }}</h3>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">High-Risk Entities Tracked</span>
+            <h3 style="color: #f59e0b; margin-top: 5px; font-size: 1.4rem;">{{ data.summary.high_risk_entities }}</h3>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Active Mule Networks</span>
+            <h3 style="color: #38bdf8; margin-top: 5px; font-size: 1.4rem;">{{ data.summary.active_mule_networks }}</h3>
+        </div>
+        <div style="background: #111827; border: 1px solid #1e293b; padding: 15px; border-radius: 8px;">
+            <span style="color: #94a3b8; font-size: 0.8rem;">Primary Detected Pattern</span>
+            <h4 style="color: #10b981; margin-top: 5px; font-size: 0.95rem;">{{ data.summary.primary_typology }}</h4>
+        </div>
+    </div>
+
+    <!-- GRID: ENTITIES & TRANSACTION LINKS -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        
+        <!-- HIGH RISK ENTITIES TABLE -->
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+            <h4 style="color: #ef4444; margin-top: 0; margin-bottom: 15px;"><i class="fa-solid fa-triangle-exclamation"></i> Suspicious Entities / Accounts</h4>
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #1e293b; color: #94a3b8;">
+                        <th style="padding: 8px;">Account ID</th>
+                        <th style="padding: 8px;">Entity Name</th>
+                        <th style="padding: 8px;">Risk Score</th>
+                        <th style="padding: 8px;">Typology Flag</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entity in data.entities %}
+                    <tr style="border-bottom: 1px solid #1e293b;">
+                        <td style="padding: 10px; font-family: monospace; color: #38bdf8;">{{ entity.id }}</td>
+                        <td style="padding: 10px; color: #ffffff;">{{ entity.name }}</td>
+                        <td style="padding: 10px;">
+                            <span style="background: rgba(239, 68, 68, 0.2); color: #ef4444; padding: 2px 8px; border-radius: 4px; font-weight: bold;">
+                                {{ entity.risk_score }}/100
+                            </span>
+                        </td>
+                        <td style="padding: 10px; color: #94a3b8;">{{ entity.flag }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- MONEY TRAIL LINK TABLE -->
+        <div style="background: #111827; border: 1px solid #1e293b; border-radius: 8px; padding: 20px;">
+            <h4 style="color: #38bdf8; margin-top: 0; margin-bottom: 15px;"><i class="fa-solid fa-route"></i> Detected Money Trails & Linkages</h4>
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid #1e293b; color: #94a3b8;">
+                        <th style="padding: 8px;">Source Node</th>
+                        <th style="padding: 8px;">Target Node</th>
+                        <th style="padding: 8px;">Amount</th>
+                        <th style="padding: 8px;">Pattern</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for link in data.links %}
+                    <tr style="border-bottom: 1px solid #1e293b;">
+                        <td style="padding: 10px; font-family: monospace; color: #f59e0b;">{{ link.source }}</td>
+                        <td style="padding: 10px; font-family: monospace; color: #10b981;">{{ link.target }}</td>
+                        <td style="padding: 10px; font-weight: bold; color: #ffffff;">{{ link.amount }}</td>
+                        <td style="padding: 10px;">
+                            <span style="background: #1e293b; color: #38bdf8; padding: 2px 6px; border-radius: 4px; font-size: 0.75rem;">
+                                {{ link.pattern }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</main>
+{% endblock %}

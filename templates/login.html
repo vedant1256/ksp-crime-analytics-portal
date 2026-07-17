@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KSP Intelligence Portal - Secure Access</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: #060913; color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .portal-card { background: #131c2e; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; width: 100%; max-width: 480px; padding: 32px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); position: relative; overflow: hidden; }
+        
+        /* Restricted Warning Banner */
+        .warning-banner { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.8px; text-align: center; padding: 8px 12px; border-radius: 4px; margin-bottom: 24px; text-transform: uppercase; }
+        
+        .brand-header { text-align: center; margin-bottom: 28px; }
+        .brand-icon { font-size: 3.2rem; color: #ff5f5f; margin-bottom: 12px; display: inline-block; }
+        .brand-title { font-size: 1.55rem; font-weight: 900; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; }
+        .brand-subtitle { font-size: 0.75rem; font-weight: 800; color: #38bdf8; letter-spacing: 1.2px; margin-top: 6px; text-transform: uppercase; }
+        
+        .form-group { margin-bottom: 22px; }
+        .form-group label { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.8px; margin-bottom: 8px; text-transform: uppercase; }
+        .form-group label i { color: #ffffff; font-size: 0.9rem; }
+        
+        .form-control { width: 100%; background: #080d1a; border: 1px solid #1e293b; color: #ffffff; padding: 14px 16px; border-radius: 6px; outline: none; font-size: 0.95rem; transition: border-color 0.2s, box-shadow 0.2s; }
+        .form-control::placeholder { color: #475569; }
+        .form-control:focus { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+        
+        .btn-handshake { width: 100%; background: #ff6b6b; color: #ffffff; font-weight: 800; font-size: 0.9rem; letter-spacing: 1.2px; border: none; padding: 16px; border-radius: 6px; cursor: pointer; text-transform: uppercase; transition: background 0.2s; margin-top: 8px; }
+        .btn-handshake:hover { background: #ee5252; }
+        
+        .footer-link { text-align: center; margin-top: 24px; font-size: 0.85rem; color: #94a3b8; }
+        .footer-link a { color: #38bdf8; text-decoration: none; font-weight: 700; transition: color 0.2s; }
+        .footer-link a:hover { text-decoration: underline; }
+        
+        .flash-msg { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; padding: 10px 14px; border-radius: 6px; font-size: 0.82rem; margin-bottom: 20px; text-align: center; font-weight: 600; }
+        .flash-success { background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #6ee7b7; padding: 10px 14px; border-radius: 6px; font-size: 0.82rem; margin-bottom: 20px; text-align: center; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="portal-card">
+        
+        <!-- TOP SECURITY WARNING TICKER -->
+        <div class="warning-banner">
+            RESTRICTED GOVERNMENT SYSTEM // UNAUTHORIZED ACCESS PROHIBITED
+        </div>
+
+        <div style="margin-bottom: 14px;">
+            <a href="/" style="color: #64748b; text-decoration: none; font-size: 0.78rem; font-weight: 600;"><i class="fa-solid fa-arrow-left"></i> Back to portal home</a>
+        </div>
+
+        <!-- LOGO AND HEADER -->
+        <div class="brand-header">
+            <div class="brand-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <h1 class="brand-title">KSP INTELLIGENCE PORTAL</h1>
+            <p class="brand-subtitle">MAINFRAME HANDSHAKE NODE // SECURE ACCESS ONLY</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="{% if category == 'success' %}flash-success{% else %}flash-msg{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- FORM -->
+        <form action="/login" method="POST">
+            <div class="form-group">
+                <label><i class="fa-solid fa-id-card-clip"></i> INVESTIGATOR SERVICE BADGE NUMBER</label>
+                <input type="text" name="badge_number" class="form-control" placeholder="e.g., KSP-9432" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-user-lock"></i> PASSPHRASE ENCRYPTION KEY</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="btn-handshake">INITIALIZE CORE HANDSHAKE</button>
+        </form>
+
+        <div class="footer-link">
+            Unlisted Terminal ID Node? <a href="/register">Request Access Provisioning</a>
+        </div>
+
+        <div style="margin-top: 20px; background: #0a0f1c; border: 1px dashed #334155; border-radius: 6px; padding: 12px 14px; font-size: 0.72rem; color: #94a3b8; font-family: monospace; line-height: 1.7;">
+            <strong style="color:#38bdf8;">DEMO CREDENTIALS</strong><br>
+            KSP101 / admin123 — Investigator<br>
+            KSP202 / analyst123 — Analyst<br>
+            KSP303 / super123 — Supervisor<br>
+            KSP404 / policy123 — Policymaker<br>
+            <span style="color:#f59e0b;">KSPADMIN / sysadmin123 — Admin (System Console)</span>
+        </div>
+
+    </div>
+
+</body>
+</html>

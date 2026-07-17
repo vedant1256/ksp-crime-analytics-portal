@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Node Provisioning System - KSP Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: #060913; color: #e2e8f0; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        
+        .portal-card { background: #131c2e; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; width: 100%; max-width: 480px; padding: 36px 32px; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6); }
+        
+        .brand-header { text-align: center; margin-bottom: 28px; }
+        .brand-icon { font-size: 3.2rem; color: #38bdf8; margin-bottom: 12px; display: inline-block; }
+        .brand-title { font-size: 1.55rem; font-weight: 900; color: #ffffff; letter-spacing: 1px; text-transform: uppercase; }
+        .brand-subtitle { font-size: 0.75rem; font-weight: 800; color: #38bdf8; letter-spacing: 1.2px; margin-top: 6px; text-transform: uppercase; }
+        
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 800; color: #ffffff; letter-spacing: 0.8px; margin-bottom: 8px; text-transform: uppercase; }
+        .form-group label i { color: #ffffff; font-size: 0.9rem; }
+        
+        .form-control { width: 100%; background: #080d1a; border: 1px solid #1e293b; color: #ffffff; padding: 14px 16px; border-radius: 6px; outline: none; font-size: 0.95rem; transition: border-color 0.2s, box-shadow 0.2s; appearance: none; }
+        .form-control::placeholder { color: #475569; }
+        .form-control:focus { border-color: #38bdf8; box-shadow: 0 0 0 1px #38bdf8; }
+        
+        select.form-control { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%3C%23ffffff' %3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; }
+
+        .btn-authorize { width: 100%; background: #38bdf8; color: #060913; font-weight: 900; font-size: 0.9rem; letter-spacing: 1.2px; border: none; padding: 16px; border-radius: 6px; cursor: pointer; text-transform: uppercase; transition: background 0.2s; margin-top: 10px; }
+        .btn-authorize:hover { background: #0284c7; color: #ffffff; }
+        
+        .footer-link { text-align: center; margin-top: 24px; font-size: 0.85rem; color: #94a3b8; }
+        .footer-link a { color: #38bdf8; text-decoration: none; font-weight: 700; transition: color 0.2s; }
+        .footer-link a:hover { text-decoration: underline; }
+
+        .flash-msg { background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #fca5a5; padding: 10px 14px; border-radius: 6px; font-size: 0.82rem; margin-bottom: 20px; text-align: center; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <div class="portal-card">
+
+        <div style="margin-bottom: 14px;">
+            <a href="/" style="color: #64748b; text-decoration: none; font-size: 0.78rem; font-weight: 600;"><i class="fa-solid fa-arrow-left"></i> Back to portal home</a>
+        </div>
+
+        <!-- LOGO AND HEADER -->
+        <div class="brand-header">
+            <div class="brand-icon"><i class="fa-solid fa-fingerprint"></i></div>
+            <h1 class="brand-title">NODE PROVISIONING SYSTEM</h1>
+            <p class="brand-subtitle">REGISTER OFFICIAL INVESTIGATOR KEYSETS</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-msg">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- FORM -->
+        <form action="/register" method="POST">
+            <div class="form-group">
+                <label><i class="fa-solid fa-id-card"></i> ASSIGNED SERVICE ID / BADGE</label>
+                <input type="text" name="badge_number" class="form-control" placeholder="e.g., KSP-1045" required autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-user"></i> INVESTIGATOR FULL LEGAL NAME</label>
+                <input type="text" name="full_name" class="form-control" placeholder="Enter name as per records" required>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-sitemap"></i> OFFICIAL COMMAND RANK</label>
+                <select name="rank" class="form-control">
+                    <option value="Sub-Inspector (SI)">Sub-Inspector (SI)</option>
+                    <option value="Police Inspector (PI)">Police Inspector (PI)</option>
+                    <option value="Deputy Superintendent (DSP)">Deputy Superintendent (DSP)</option>
+                    <option value="Senior Investigator">Senior Investigator</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-user-shield"></i> CLEARANCE ROLE</label>
+                <select name="role" class="form-control">
+                    {% for r in roles %}
+                    <option value="{{ r }}">{{ r }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-key"></i> GENERATE PORTAL PASSWORD</label>
+                <input type="password" name="password" class="form-control" placeholder="Define critical passphrase" required>
+            </div>
+
+            <button type="submit" class="btn-authorize">AUTHORIZE ACCESS NODE</button>
+        </form>
+
+        <div class="footer-link">
+            Active credential matrix? <a href="/login">Return to Mainframe Verification</a>
+        </div>
+
+    </div>
+
+</body>
+</html>
